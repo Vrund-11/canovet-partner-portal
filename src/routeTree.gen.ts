@@ -15,6 +15,13 @@ import { Route as PartnerRouteImport } from './routes/partner'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as PartnerIndexRouteImport } from './routes/partner.index'
+import { Route as PartnerProfileRouteImport } from './routes/partner.profile'
+import { Route as PartnerNotificationsRouteImport } from './routes/partner.notifications'
+import { Route as PartnerEarningsRouteImport } from './routes/partner.earnings'
+import { Route as PartnerCalendarRouteImport } from './routes/partner.calendar'
+import { Route as PartnerJobsIndexRouteImport } from './routes/partner.jobs.index'
+import { Route as PartnerJobsJobIdRouteImport } from './routes/partner.jobs.$jobId'
 
 const UnauthorizedRoute = UnauthorizedRouteImport.update({
   id: '/unauthorized',
@@ -46,31 +53,86 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PartnerIndexRoute = PartnerIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => PartnerRoute,
+} as any)
+const PartnerProfileRoute = PartnerProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => PartnerRoute,
+} as any)
+const PartnerNotificationsRoute = PartnerNotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => PartnerRoute,
+} as any)
+const PartnerEarningsRoute = PartnerEarningsRouteImport.update({
+  id: '/earnings',
+  path: '/earnings',
+  getParentRoute: () => PartnerRoute,
+} as any)
+const PartnerCalendarRoute = PartnerCalendarRouteImport.update({
+  id: '/calendar',
+  path: '/calendar',
+  getParentRoute: () => PartnerRoute,
+} as any)
+const PartnerJobsIndexRoute = PartnerJobsIndexRouteImport.update({
+  id: '/jobs/',
+  path: '/jobs/',
+  getParentRoute: () => PartnerRoute,
+} as any)
+const PartnerJobsJobIdRoute = PartnerJobsJobIdRouteImport.update({
+  id: '/jobs/$jobId',
+  path: '/jobs/$jobId',
+  getParentRoute: () => PartnerRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
-  '/partner': typeof PartnerRoute
+  '/partner': typeof PartnerRouteWithChildren
   '/reset-password': typeof ResetPasswordRoute
   '/unauthorized': typeof UnauthorizedRoute
+  '/partner/calendar': typeof PartnerCalendarRoute
+  '/partner/earnings': typeof PartnerEarningsRoute
+  '/partner/notifications': typeof PartnerNotificationsRoute
+  '/partner/profile': typeof PartnerProfileRoute
+  '/partner/': typeof PartnerIndexRoute
+  '/partner/jobs/$jobId': typeof PartnerJobsJobIdRoute
+  '/partner/jobs/': typeof PartnerJobsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
-  '/partner': typeof PartnerRoute
   '/reset-password': typeof ResetPasswordRoute
   '/unauthorized': typeof UnauthorizedRoute
+  '/partner/calendar': typeof PartnerCalendarRoute
+  '/partner/earnings': typeof PartnerEarningsRoute
+  '/partner/notifications': typeof PartnerNotificationsRoute
+  '/partner/profile': typeof PartnerProfileRoute
+  '/partner': typeof PartnerIndexRoute
+  '/partner/jobs/$jobId': typeof PartnerJobsJobIdRoute
+  '/partner/jobs': typeof PartnerJobsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
-  '/partner': typeof PartnerRoute
+  '/partner': typeof PartnerRouteWithChildren
   '/reset-password': typeof ResetPasswordRoute
   '/unauthorized': typeof UnauthorizedRoute
+  '/partner/calendar': typeof PartnerCalendarRoute
+  '/partner/earnings': typeof PartnerEarningsRoute
+  '/partner/notifications': typeof PartnerNotificationsRoute
+  '/partner/profile': typeof PartnerProfileRoute
+  '/partner/': typeof PartnerIndexRoute
+  '/partner/jobs/$jobId': typeof PartnerJobsJobIdRoute
+  '/partner/jobs/': typeof PartnerJobsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -81,14 +143,27 @@ export interface FileRouteTypes {
     | '/partner'
     | '/reset-password'
     | '/unauthorized'
+    | '/partner/calendar'
+    | '/partner/earnings'
+    | '/partner/notifications'
+    | '/partner/profile'
+    | '/partner/'
+    | '/partner/jobs/$jobId'
+    | '/partner/jobs/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/forgot-password'
     | '/login'
-    | '/partner'
     | '/reset-password'
     | '/unauthorized'
+    | '/partner/calendar'
+    | '/partner/earnings'
+    | '/partner/notifications'
+    | '/partner/profile'
+    | '/partner'
+    | '/partner/jobs/$jobId'
+    | '/partner/jobs'
   id:
     | '__root__'
     | '/'
@@ -97,13 +172,20 @@ export interface FileRouteTypes {
     | '/partner'
     | '/reset-password'
     | '/unauthorized'
+    | '/partner/calendar'
+    | '/partner/earnings'
+    | '/partner/notifications'
+    | '/partner/profile'
+    | '/partner/'
+    | '/partner/jobs/$jobId'
+    | '/partner/jobs/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   LoginRoute: typeof LoginRoute
-  PartnerRoute: typeof PartnerRoute
+  PartnerRoute: typeof PartnerRouteWithChildren
   ResetPasswordRoute: typeof ResetPasswordRoute
   UnauthorizedRoute: typeof UnauthorizedRoute
 }
@@ -152,14 +234,86 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/partner/': {
+      id: '/partner/'
+      path: '/'
+      fullPath: '/partner/'
+      preLoaderRoute: typeof PartnerIndexRouteImport
+      parentRoute: typeof PartnerRoute
+    }
+    '/partner/profile': {
+      id: '/partner/profile'
+      path: '/profile'
+      fullPath: '/partner/profile'
+      preLoaderRoute: typeof PartnerProfileRouteImport
+      parentRoute: typeof PartnerRoute
+    }
+    '/partner/notifications': {
+      id: '/partner/notifications'
+      path: '/notifications'
+      fullPath: '/partner/notifications'
+      preLoaderRoute: typeof PartnerNotificationsRouteImport
+      parentRoute: typeof PartnerRoute
+    }
+    '/partner/earnings': {
+      id: '/partner/earnings'
+      path: '/earnings'
+      fullPath: '/partner/earnings'
+      preLoaderRoute: typeof PartnerEarningsRouteImport
+      parentRoute: typeof PartnerRoute
+    }
+    '/partner/calendar': {
+      id: '/partner/calendar'
+      path: '/calendar'
+      fullPath: '/partner/calendar'
+      preLoaderRoute: typeof PartnerCalendarRouteImport
+      parentRoute: typeof PartnerRoute
+    }
+    '/partner/jobs/': {
+      id: '/partner/jobs/'
+      path: '/jobs'
+      fullPath: '/partner/jobs/'
+      preLoaderRoute: typeof PartnerJobsIndexRouteImport
+      parentRoute: typeof PartnerRoute
+    }
+    '/partner/jobs/$jobId': {
+      id: '/partner/jobs/$jobId'
+      path: '/jobs/$jobId'
+      fullPath: '/partner/jobs/$jobId'
+      preLoaderRoute: typeof PartnerJobsJobIdRouteImport
+      parentRoute: typeof PartnerRoute
+    }
   }
 }
+
+interface PartnerRouteChildren {
+  PartnerCalendarRoute: typeof PartnerCalendarRoute
+  PartnerEarningsRoute: typeof PartnerEarningsRoute
+  PartnerNotificationsRoute: typeof PartnerNotificationsRoute
+  PartnerProfileRoute: typeof PartnerProfileRoute
+  PartnerIndexRoute: typeof PartnerIndexRoute
+  PartnerJobsJobIdRoute: typeof PartnerJobsJobIdRoute
+  PartnerJobsIndexRoute: typeof PartnerJobsIndexRoute
+}
+
+const PartnerRouteChildren: PartnerRouteChildren = {
+  PartnerCalendarRoute: PartnerCalendarRoute,
+  PartnerEarningsRoute: PartnerEarningsRoute,
+  PartnerNotificationsRoute: PartnerNotificationsRoute,
+  PartnerProfileRoute: PartnerProfileRoute,
+  PartnerIndexRoute: PartnerIndexRoute,
+  PartnerJobsJobIdRoute: PartnerJobsJobIdRoute,
+  PartnerJobsIndexRoute: PartnerJobsIndexRoute,
+}
+
+const PartnerRouteWithChildren =
+  PartnerRoute._addFileChildren(PartnerRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   LoginRoute: LoginRoute,
-  PartnerRoute: PartnerRoute,
+  PartnerRoute: PartnerRouteWithChildren,
   ResetPasswordRoute: ResetPasswordRoute,
   UnauthorizedRoute: UnauthorizedRoute,
 }

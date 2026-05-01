@@ -2,13 +2,13 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { Home, ListTodo, CalendarDays, Wallet, User } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const items = [
+const items: { to: string; icon: typeof Home; label: string; exact?: boolean }[] = [
   { to: "/partner", icon: Home, label: "Home", exact: true },
   { to: "/partner/jobs", icon: ListTodo, label: "Jobs" },
   { to: "/partner/calendar", icon: CalendarDays, label: "Calendar" },
   { to: "/partner/earnings", icon: Wallet, label: "Earnings" },
   { to: "/partner/profile", icon: User, label: "Profile" },
-] as const;
+];
 
 export function PartnerTabBar() {
   const path = useRouterState({ select: (s) => s.location.pathname });
@@ -23,7 +23,7 @@ export function PartnerTabBar() {
           return (
             <li key={it.to}>
               <Link
-                to={it.to}
+                to={it.to as string}
                 className={cn(
                   "flex flex-col items-center gap-1 px-2 py-2.5 text-[10px] font-medium transition-colors",
                   active ? "text-primary" : "text-muted-foreground hover:text-foreground",
