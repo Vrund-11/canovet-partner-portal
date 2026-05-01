@@ -1,15 +1,6 @@
 import type {
-  Booking,
-  Complaint,
-  Partner,
-  Payout,
-  Review,
-  User,
-  WebhookEvent,
-  AuditEvent,
-  BlockedSlot,
-  ServiceType,
-  JobStatus,
+  Booking, Complaint, Partner, Payout, Review, User, WebhookEvent,
+  AuditEvent, BlockedSlot, ServiceType, JobStatus, Role,
 } from "./types";
 
 const cities = ["Mumbai", "Pune", "Bangalore", "Delhi"];
