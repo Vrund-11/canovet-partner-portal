@@ -9,38 +9,374 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as UnauthorizedRouteImport } from './routes/unauthorized'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as PartnerRouteImport } from './routes/partner'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as PartnerIndexRouteImport } from './routes/partner.index'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as PartnerProfileRouteImport } from './routes/partner.profile'
+import { Route as PartnerNotificationsRouteImport } from './routes/partner.notifications'
+import { Route as PartnerEarningsRouteImport } from './routes/partner.earnings'
+import { Route as PartnerCalendarRouteImport } from './routes/partner.calendar'
+import { Route as AdminSeedingRouteImport } from './routes/admin.seeding'
+import { Route as AdminReviewsRouteImport } from './routes/admin.reviews'
+import { Route as AdminPaymentsRouteImport } from './routes/admin.payments'
+import { Route as AdminPartnersRouteImport } from './routes/admin.partners'
+import { Route as AdminPartnerAccountsRouteImport } from './routes/admin.partner-accounts'
+import { Route as AdminComplaintsRouteImport } from './routes/admin.complaints'
+import { Route as AdminCitiesRouteImport } from './routes/admin.cities'
+import { Route as AdminBookingsRouteImport } from './routes/admin.bookings'
+import { Route as AdminAuditRouteImport } from './routes/admin.audit'
+import { Route as AdminAdminUsersRouteImport } from './routes/admin.admin-users'
+import { Route as PartnerJobsIndexRouteImport } from './routes/partner.jobs.index'
+import { Route as PartnerJobsJobIdRouteImport } from './routes/partner.jobs.$jobId'
 
+const UnauthorizedRoute = UnauthorizedRouteImport.update({
+  id: '/unauthorized',
+  path: '/unauthorized',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PartnerRoute = PartnerRouteImport.update({
+  id: '/partner',
+  path: '/partner',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PartnerIndexRoute = PartnerIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => PartnerRoute,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const PartnerProfileRoute = PartnerProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => PartnerRoute,
+} as any)
+const PartnerNotificationsRoute = PartnerNotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => PartnerRoute,
+} as any)
+const PartnerEarningsRoute = PartnerEarningsRouteImport.update({
+  id: '/earnings',
+  path: '/earnings',
+  getParentRoute: () => PartnerRoute,
+} as any)
+const PartnerCalendarRoute = PartnerCalendarRouteImport.update({
+  id: '/calendar',
+  path: '/calendar',
+  getParentRoute: () => PartnerRoute,
+} as any)
+const AdminSeedingRoute = AdminSeedingRouteImport.update({
+  id: '/seeding',
+  path: '/seeding',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminReviewsRoute = AdminReviewsRouteImport.update({
+  id: '/reviews',
+  path: '/reviews',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPaymentsRoute = AdminPaymentsRouteImport.update({
+  id: '/payments',
+  path: '/payments',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPartnersRoute = AdminPartnersRouteImport.update({
+  id: '/partners',
+  path: '/partners',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPartnerAccountsRoute = AdminPartnerAccountsRouteImport.update({
+  id: '/partner-accounts',
+  path: '/partner-accounts',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminComplaintsRoute = AdminComplaintsRouteImport.update({
+  id: '/complaints',
+  path: '/complaints',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCitiesRoute = AdminCitiesRouteImport.update({
+  id: '/cities',
+  path: '/cities',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminBookingsRoute = AdminBookingsRouteImport.update({
+  id: '/bookings',
+  path: '/bookings',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAuditRoute = AdminAuditRouteImport.update({
+  id: '/audit',
+  path: '/audit',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAdminUsersRoute = AdminAdminUsersRouteImport.update({
+  id: '/admin-users',
+  path: '/admin-users',
+  getParentRoute: () => AdminRoute,
+} as any)
+const PartnerJobsIndexRoute = PartnerJobsIndexRouteImport.update({
+  id: '/jobs/',
+  path: '/jobs/',
+  getParentRoute: () => PartnerRoute,
+} as any)
+const PartnerJobsJobIdRoute = PartnerJobsJobIdRouteImport.update({
+  id: '/jobs/$jobId',
+  path: '/jobs/$jobId',
+  getParentRoute: () => PartnerRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/login': typeof LoginRoute
+  '/partner': typeof PartnerRouteWithChildren
+  '/reset-password': typeof ResetPasswordRoute
+  '/unauthorized': typeof UnauthorizedRoute
+  '/admin/admin-users': typeof AdminAdminUsersRoute
+  '/admin/audit': typeof AdminAuditRoute
+  '/admin/bookings': typeof AdminBookingsRoute
+  '/admin/cities': typeof AdminCitiesRoute
+  '/admin/complaints': typeof AdminComplaintsRoute
+  '/admin/partner-accounts': typeof AdminPartnerAccountsRoute
+  '/admin/partners': typeof AdminPartnersRoute
+  '/admin/payments': typeof AdminPaymentsRoute
+  '/admin/reviews': typeof AdminReviewsRoute
+  '/admin/seeding': typeof AdminSeedingRoute
+  '/partner/calendar': typeof PartnerCalendarRoute
+  '/partner/earnings': typeof PartnerEarningsRoute
+  '/partner/notifications': typeof PartnerNotificationsRoute
+  '/partner/profile': typeof PartnerProfileRoute
+  '/admin/': typeof AdminIndexRoute
+  '/partner/': typeof PartnerIndexRoute
+  '/partner/jobs/$jobId': typeof PartnerJobsJobIdRoute
+  '/partner/jobs/': typeof PartnerJobsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/login': typeof LoginRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/unauthorized': typeof UnauthorizedRoute
+  '/admin/admin-users': typeof AdminAdminUsersRoute
+  '/admin/audit': typeof AdminAuditRoute
+  '/admin/bookings': typeof AdminBookingsRoute
+  '/admin/cities': typeof AdminCitiesRoute
+  '/admin/complaints': typeof AdminComplaintsRoute
+  '/admin/partner-accounts': typeof AdminPartnerAccountsRoute
+  '/admin/partners': typeof AdminPartnersRoute
+  '/admin/payments': typeof AdminPaymentsRoute
+  '/admin/reviews': typeof AdminReviewsRoute
+  '/admin/seeding': typeof AdminSeedingRoute
+  '/partner/calendar': typeof PartnerCalendarRoute
+  '/partner/earnings': typeof PartnerEarningsRoute
+  '/partner/notifications': typeof PartnerNotificationsRoute
+  '/partner/profile': typeof PartnerProfileRoute
+  '/admin': typeof AdminIndexRoute
+  '/partner': typeof PartnerIndexRoute
+  '/partner/jobs/$jobId': typeof PartnerJobsJobIdRoute
+  '/partner/jobs': typeof PartnerJobsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/login': typeof LoginRoute
+  '/partner': typeof PartnerRouteWithChildren
+  '/reset-password': typeof ResetPasswordRoute
+  '/unauthorized': typeof UnauthorizedRoute
+  '/admin/admin-users': typeof AdminAdminUsersRoute
+  '/admin/audit': typeof AdminAuditRoute
+  '/admin/bookings': typeof AdminBookingsRoute
+  '/admin/cities': typeof AdminCitiesRoute
+  '/admin/complaints': typeof AdminComplaintsRoute
+  '/admin/partner-accounts': typeof AdminPartnerAccountsRoute
+  '/admin/partners': typeof AdminPartnersRoute
+  '/admin/payments': typeof AdminPaymentsRoute
+  '/admin/reviews': typeof AdminReviewsRoute
+  '/admin/seeding': typeof AdminSeedingRoute
+  '/partner/calendar': typeof PartnerCalendarRoute
+  '/partner/earnings': typeof PartnerEarningsRoute
+  '/partner/notifications': typeof PartnerNotificationsRoute
+  '/partner/profile': typeof PartnerProfileRoute
+  '/admin/': typeof AdminIndexRoute
+  '/partner/': typeof PartnerIndexRoute
+  '/partner/jobs/$jobId': typeof PartnerJobsJobIdRoute
+  '/partner/jobs/': typeof PartnerJobsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/admin'
+    | '/forgot-password'
+    | '/login'
+    | '/partner'
+    | '/reset-password'
+    | '/unauthorized'
+    | '/admin/admin-users'
+    | '/admin/audit'
+    | '/admin/bookings'
+    | '/admin/cities'
+    | '/admin/complaints'
+    | '/admin/partner-accounts'
+    | '/admin/partners'
+    | '/admin/payments'
+    | '/admin/reviews'
+    | '/admin/seeding'
+    | '/partner/calendar'
+    | '/partner/earnings'
+    | '/partner/notifications'
+    | '/partner/profile'
+    | '/admin/'
+    | '/partner/'
+    | '/partner/jobs/$jobId'
+    | '/partner/jobs/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/forgot-password'
+    | '/login'
+    | '/reset-password'
+    | '/unauthorized'
+    | '/admin/admin-users'
+    | '/admin/audit'
+    | '/admin/bookings'
+    | '/admin/cities'
+    | '/admin/complaints'
+    | '/admin/partner-accounts'
+    | '/admin/partners'
+    | '/admin/payments'
+    | '/admin/reviews'
+    | '/admin/seeding'
+    | '/partner/calendar'
+    | '/partner/earnings'
+    | '/partner/notifications'
+    | '/partner/profile'
+    | '/admin'
+    | '/partner'
+    | '/partner/jobs/$jobId'
+    | '/partner/jobs'
+  id:
+    | '__root__'
+    | '/'
+    | '/admin'
+    | '/forgot-password'
+    | '/login'
+    | '/partner'
+    | '/reset-password'
+    | '/unauthorized'
+    | '/admin/admin-users'
+    | '/admin/audit'
+    | '/admin/bookings'
+    | '/admin/cities'
+    | '/admin/complaints'
+    | '/admin/partner-accounts'
+    | '/admin/partners'
+    | '/admin/payments'
+    | '/admin/reviews'
+    | '/admin/seeding'
+    | '/partner/calendar'
+    | '/partner/earnings'
+    | '/partner/notifications'
+    | '/partner/profile'
+    | '/admin/'
+    | '/partner/'
+    | '/partner/jobs/$jobId'
+    | '/partner/jobs/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRouteWithChildren
+  ForgotPasswordRoute: typeof ForgotPasswordRoute
+  LoginRoute: typeof LoginRoute
+  PartnerRoute: typeof PartnerRouteWithChildren
+  ResetPasswordRoute: typeof ResetPasswordRoute
+  UnauthorizedRoute: typeof UnauthorizedRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/unauthorized': {
+      id: '/unauthorized'
+      path: '/unauthorized'
+      fullPath: '/unauthorized'
+      preLoaderRoute: typeof UnauthorizedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/partner': {
+      id: '/partner'
+      path: '/partner'
+      fullPath: '/partner'
+      preLoaderRoute: typeof PartnerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -48,11 +384,196 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/partner/': {
+      id: '/partner/'
+      path: '/'
+      fullPath: '/partner/'
+      preLoaderRoute: typeof PartnerIndexRouteImport
+      parentRoute: typeof PartnerRoute
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/partner/profile': {
+      id: '/partner/profile'
+      path: '/profile'
+      fullPath: '/partner/profile'
+      preLoaderRoute: typeof PartnerProfileRouteImport
+      parentRoute: typeof PartnerRoute
+    }
+    '/partner/notifications': {
+      id: '/partner/notifications'
+      path: '/notifications'
+      fullPath: '/partner/notifications'
+      preLoaderRoute: typeof PartnerNotificationsRouteImport
+      parentRoute: typeof PartnerRoute
+    }
+    '/partner/earnings': {
+      id: '/partner/earnings'
+      path: '/earnings'
+      fullPath: '/partner/earnings'
+      preLoaderRoute: typeof PartnerEarningsRouteImport
+      parentRoute: typeof PartnerRoute
+    }
+    '/partner/calendar': {
+      id: '/partner/calendar'
+      path: '/calendar'
+      fullPath: '/partner/calendar'
+      preLoaderRoute: typeof PartnerCalendarRouteImport
+      parentRoute: typeof PartnerRoute
+    }
+    '/admin/seeding': {
+      id: '/admin/seeding'
+      path: '/seeding'
+      fullPath: '/admin/seeding'
+      preLoaderRoute: typeof AdminSeedingRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/reviews': {
+      id: '/admin/reviews'
+      path: '/reviews'
+      fullPath: '/admin/reviews'
+      preLoaderRoute: typeof AdminReviewsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/payments': {
+      id: '/admin/payments'
+      path: '/payments'
+      fullPath: '/admin/payments'
+      preLoaderRoute: typeof AdminPaymentsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/partners': {
+      id: '/admin/partners'
+      path: '/partners'
+      fullPath: '/admin/partners'
+      preLoaderRoute: typeof AdminPartnersRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/partner-accounts': {
+      id: '/admin/partner-accounts'
+      path: '/partner-accounts'
+      fullPath: '/admin/partner-accounts'
+      preLoaderRoute: typeof AdminPartnerAccountsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/complaints': {
+      id: '/admin/complaints'
+      path: '/complaints'
+      fullPath: '/admin/complaints'
+      preLoaderRoute: typeof AdminComplaintsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/cities': {
+      id: '/admin/cities'
+      path: '/cities'
+      fullPath: '/admin/cities'
+      preLoaderRoute: typeof AdminCitiesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/bookings': {
+      id: '/admin/bookings'
+      path: '/bookings'
+      fullPath: '/admin/bookings'
+      preLoaderRoute: typeof AdminBookingsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/audit': {
+      id: '/admin/audit'
+      path: '/audit'
+      fullPath: '/admin/audit'
+      preLoaderRoute: typeof AdminAuditRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/admin-users': {
+      id: '/admin/admin-users'
+      path: '/admin-users'
+      fullPath: '/admin/admin-users'
+      preLoaderRoute: typeof AdminAdminUsersRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/partner/jobs/': {
+      id: '/partner/jobs/'
+      path: '/jobs'
+      fullPath: '/partner/jobs/'
+      preLoaderRoute: typeof PartnerJobsIndexRouteImport
+      parentRoute: typeof PartnerRoute
+    }
+    '/partner/jobs/$jobId': {
+      id: '/partner/jobs/$jobId'
+      path: '/jobs/$jobId'
+      fullPath: '/partner/jobs/$jobId'
+      preLoaderRoute: typeof PartnerJobsJobIdRouteImport
+      parentRoute: typeof PartnerRoute
+    }
   }
 }
 
+interface AdminRouteChildren {
+  AdminAdminUsersRoute: typeof AdminAdminUsersRoute
+  AdminAuditRoute: typeof AdminAuditRoute
+  AdminBookingsRoute: typeof AdminBookingsRoute
+  AdminCitiesRoute: typeof AdminCitiesRoute
+  AdminComplaintsRoute: typeof AdminComplaintsRoute
+  AdminPartnerAccountsRoute: typeof AdminPartnerAccountsRoute
+  AdminPartnersRoute: typeof AdminPartnersRoute
+  AdminPaymentsRoute: typeof AdminPaymentsRoute
+  AdminReviewsRoute: typeof AdminReviewsRoute
+  AdminSeedingRoute: typeof AdminSeedingRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminAdminUsersRoute: AdminAdminUsersRoute,
+  AdminAuditRoute: AdminAuditRoute,
+  AdminBookingsRoute: AdminBookingsRoute,
+  AdminCitiesRoute: AdminCitiesRoute,
+  AdminComplaintsRoute: AdminComplaintsRoute,
+  AdminPartnerAccountsRoute: AdminPartnerAccountsRoute,
+  AdminPartnersRoute: AdminPartnersRoute,
+  AdminPaymentsRoute: AdminPaymentsRoute,
+  AdminReviewsRoute: AdminReviewsRoute,
+  AdminSeedingRoute: AdminSeedingRoute,
+  AdminIndexRoute: AdminIndexRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
+interface PartnerRouteChildren {
+  PartnerCalendarRoute: typeof PartnerCalendarRoute
+  PartnerEarningsRoute: typeof PartnerEarningsRoute
+  PartnerNotificationsRoute: typeof PartnerNotificationsRoute
+  PartnerProfileRoute: typeof PartnerProfileRoute
+  PartnerIndexRoute: typeof PartnerIndexRoute
+  PartnerJobsJobIdRoute: typeof PartnerJobsJobIdRoute
+  PartnerJobsIndexRoute: typeof PartnerJobsIndexRoute
+}
+
+const PartnerRouteChildren: PartnerRouteChildren = {
+  PartnerCalendarRoute: PartnerCalendarRoute,
+  PartnerEarningsRoute: PartnerEarningsRoute,
+  PartnerNotificationsRoute: PartnerNotificationsRoute,
+  PartnerProfileRoute: PartnerProfileRoute,
+  PartnerIndexRoute: PartnerIndexRoute,
+  PartnerJobsJobIdRoute: PartnerJobsJobIdRoute,
+  PartnerJobsIndexRoute: PartnerJobsIndexRoute,
+}
+
+const PartnerRouteWithChildren =
+  PartnerRoute._addFileChildren(PartnerRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRouteWithChildren,
+  ForgotPasswordRoute: ForgotPasswordRoute,
+  LoginRoute: LoginRoute,
+  PartnerRoute: PartnerRouteWithChildren,
+  ResetPasswordRoute: ResetPasswordRoute,
+  UnauthorizedRoute: UnauthorizedRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
