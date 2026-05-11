@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Search, Star, Shield, Ban, CheckCircle2 } from "lucide-react";
+import { Search, Star, Shield, Ban, CheckCircle2, Power } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 
@@ -47,7 +47,7 @@ function PartnersPage() {
         <Select value={kyc} onValueChange={setKyc}>
           <SelectTrigger className="w-40"><SelectValue placeholder="KYC" /></SelectTrigger>
           <SelectContent>
-            {["ALL","PENDING","VERIFIED","REJECTED"].map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+            {["ALL","VERIFIED","REJECTED"].map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
           </SelectContent>
         </Select>
       </div>
@@ -88,17 +88,36 @@ function PartnersPage() {
                 <TableCell><StatusBadge status={p.status} /></TableCell>
                 <TableCell className="text-right">
                   <div className="flex justify-end gap-1">
-                    {p.kyc !== "VERIFIED" && (
-                      <Button size="sm" variant="outline" onClick={() => {
+                    {p.kyc !== "VERIFIED" && p.status !== "BLOCKED" && (
+                      <Button size="sm" variant="outline" title="Verify KYC" onClick={() => {
                         data.updatePartner(p.id, { kyc: "VERIFIED", status: "ACTIVE" }, session!.userId);
                         toast.success(`${p.name} verified`);
                       }}><CheckCircle2 className="h-3 w-3" /></Button>
                     )}
-                    <Button size="sm" variant="outline" onClick={() => {
-                      const next = p.status === "SUSPENDED" ? "ACTIVE" : "SUSPENDED";
-                      data.updatePartner(p.id, { status: next }, session!.userId);
-                      toast(`${p.name} ${next.toLowerCase()}`);
-                    }}>{p.status === "SUSPENDED" ? <Shield className="h-3 w-3" /> : <Ban className="h-3 w-3" />}</Button>
+                    {p.status === "BLOCKED" ? (
+                      <Button size="sm" variant="outline" title="Unblock" onClick={() => {
+                        data.updatePartner(p.id, { status: "ACTIVE" }, session!.userId);
+                        toast.success(`${p.name} unblocked`);
+                      }}><Shield className="mr-1 h-3 w-3" />Unblock</Button>
+                    ) : (
+                      <>
+                        {p.status === "ACTIVE" ? (
+                          <Button size="sm" variant="outline" title="Deactivate" onClick={() => {
+                            data.updatePartner(p.id, { status: "SUSPENDED" }, session!.userId);
+                            toast(`${p.name} deactivated`);
+                          }}><Power className="h-3 w-3" /></Button>
+                        ) : (
+                          <Button size="sm" variant="outline" title="Activate" onClick={() => {
+                            data.updatePartner(p.id, { status: "ACTIVE" }, session!.userId);
+                            toast.success(`${p.name} activated`);
+                          }}><Power className="h-3 w-3 text-success" /></Button>
+                        )}
+                        <Button size="sm" variant="outline" title="Block" className="text-destructive border-destructive/30" onClick={() => {
+                          data.updatePartner(p.id, { status: "BLOCKED" }, session!.userId);
+                          toast(`${p.name} blocked`);
+                        }}><Ban className="h-3 w-3" /></Button>
+                      </>
+                    )}
                   </div>
                 </TableCell>
               </TableRow>
