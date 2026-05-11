@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { buildSeed } from "./seed";
 import type {
-  AuditEvent, BlockedSlot, Booking, Complaint, JobStatus, Partner, Payout,
+  AuditEvent, BlockedSlot, Booking, City, Complaint, JobStatus, Partner, Payout,
   Review, User, WebhookEvent, ServiceType,
 } from "./types";
 
@@ -15,6 +15,7 @@ interface DataState {
   webhooks: WebhookEvent[];
   audit: AuditEvent[];
   blocked: BlockedSlot[];
+  cities: City[];
 }
 
 interface DataApi extends DataState {
@@ -27,8 +28,11 @@ interface DataApi extends DataState {
   blockSlot: (partnerId: string, date: string, reason?: string) => void;
   unblockSlot: (slotId: string) => void;
   createPartnerAccount: (input: {
-    name: string; email: string; password: string; phone: string; city: string; services: ServiceType[];
+    name: string; email: string; password: string; phone: string; city: string; services: ServiceType[]; address?: string;
   }, actor: string) => { partner: Partner; user: User };
+  addCity: (city: City, actor: string) => void;
+  removeCity: (name: string, actor: string) => void;
+  toggleCityService: (name: string, svc: ServiceType, actor: string) => void;
   updatePartner: (partnerId: string, patch: Partial<Partner>, actor: string) => void;
   createAdminUser: (input: { name: string; email: string; password: string }, actor: string) => User;
   toggleUserDisabled: (userId: string, actor: string) => void;
@@ -150,7 +154,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
       id, name: input.name, phone: input.phone, email: input.email, city: input.city,
       services: input.services, rating: 0, jobsDone: 0, kyc: "PENDING", status: "PENDING",
       online: false, avatar: `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(input.name)}`,
-      joinedAt: new Date().toISOString(), earningsTotal: 0,
+      joinedAt: new Date().toISOString(), earningsTotal: 0, address: input.address,
     };
     const user: User = {
       id: nid("U"), email: input.email, password: input.password, role: "partner",
