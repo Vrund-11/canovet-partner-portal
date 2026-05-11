@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Copy, UserPlus } from "lucide-react";
 import { toast } from "sonner";
@@ -20,8 +21,8 @@ export const Route = createFileRoute("/admin/partner-accounts")({ component: Par
 function PartnerAccountsPage() {
   const data = useData();
   const { session } = useAuth();
-  const cities = Array.from(new Set(data.partners.map((p) => p.city))).concat(["Mumbai","Pune","Bangalore","Delhi"]);
-  const [form, setForm] = useState({ name: "", email: "", phone: "", password: "Canovet@2026", city: "Mumbai", services: ["GROOMING"] as ServiceType[] });
+  const cities = data.cities.length > 0 ? data.cities.map((c) => c.name) : ["Mumbai","Pune","Bangalore","Delhi"];
+  const [form, setForm] = useState({ name: "", email: "", phone: "", password: "Canovet@2026", city: cities[0] || "Mumbai", address: "", services: ["GROOMING"] as ServiceType[] });
   const [created, setCreated] = useState<{ email: string; password: string } | null>(null);
 
   const partnerUsers = data.users.filter((u) => u.role === "partner");
@@ -32,7 +33,7 @@ function PartnerAccountsPage() {
     if (data.users.some((u) => u.email === form.email)) { toast.error("Email already in use"); return; }
     data.createPartnerAccount({ ...form }, session!.userId);
     setCreated({ email: form.email, password: form.password });
-    setForm({ ...form, name: "", email: "", phone: "" });
+    setForm({ ...form, name: "", email: "", phone: "", address: "" });
     toast.success("Partner account created");
   };
 
@@ -59,6 +60,7 @@ function PartnerAccountsPage() {
               </Select>
             </div>
           </div>
+          <div><Label>Address</Label><Textarea rows={2} placeholder="House / street / area" value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} /></div>
           <div>
             <Label>Service types</Label>
             <div className="mt-2 space-y-1.5">
