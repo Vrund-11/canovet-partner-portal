@@ -50,7 +50,11 @@ function loadInitial(): DataState {
   if (typeof window === "undefined") return buildSeed();
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<DataState>;
+      const fresh = buildSeed();
+      return { ...fresh, ...parsed, cities: parsed.cities ?? fresh.cities };
+    }
   } catch {}
   return buildSeed();
 }
