@@ -3,7 +3,7 @@ import { useAuth } from "@/mock/auth";
 import { useData } from "@/mock/data";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/switch";
+import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { LogOut, Phone, Mail, MapPin, Star, Briefcase } from "lucide-react";
@@ -20,12 +20,6 @@ function ProfilePage() {
   const nav = useNavigate();
   const partner = data.partners.find((p) => p.id === session!.partnerId)!;
   const allSvc: ServiceType[] = ["GROOMING","VET_ON_CALL","VET_CLINIC"];
-
-  const toggleSvc = (svc: ServiceType, on: boolean) => {
-    const next = on ? Array.from(new Set([...partner.services, svc])) : partner.services.filter((s) => s !== svc);
-    if (next.length === 0) { toast.error("At least one service is required"); return; }
-    data.updatePartner(partner.id, { services: next }, session!.userId);
-  };
 
   return (
     <div className="space-y-3">
@@ -50,17 +44,20 @@ function ProfilePage() {
       </Card>
 
       <Card className="p-4">
-        <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Service catalog</p>
+        <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Service catalog</p>
+        <p className="mb-3 text-xs text-muted-foreground">Services are configured by Canovet ops. Contact support to add or remove a service.</p>
         <div className="space-y-2">
           {allSvc.map((s) => {
             const on = partner.services.includes(s);
             return (
-              <div key={s} className="flex items-center justify-between rounded-lg border bg-muted/20 p-3">
+              <div key={s} className={`flex items-center justify-between rounded-lg border p-3 ${on ? "bg-primary/5 border-primary/20" : "bg-muted/20"}`}>
                 <div className="flex items-center gap-2">
-                  <Briefcase className="h-4 w-4 text-primary" />
-                  <span className="text-sm font-medium">{s.replace("_", " ")}</span>
+                  <Briefcase className={`h-4 w-4 ${on ? "text-primary" : "text-muted-foreground"}`} />
+                  <span className={`text-sm font-medium ${on ? "" : "text-muted-foreground"}`}>{s.replace("_", " ")}</span>
                 </div>
-                <Switch checked={on} onCheckedChange={(v) => toggleSvc(s, v)} />
+                {on
+                  ? <Badge variant="outline" className="border-success/30 text-success">Active</Badge>
+                  : <Badge variant="outline" className="text-muted-foreground">Not assigned</Badge>}
               </div>
             );
           })}
