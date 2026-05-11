@@ -1,5 +1,5 @@
 import type {
-  Booking, Complaint, Partner, Payout, Review, User, WebhookEvent,
+  Booking, City, Complaint, Partner, Payout, Review, User, WebhookEvent,
   AuditEvent, BlockedSlot, ServiceType, JobStatus, Role,
 } from "./types";
 
@@ -182,5 +182,12 @@ export function buildSeed() {
 
   const blocked: BlockedSlot[] = [];
 
-  return { partners, users, bookings, payouts, reviews, complaints, webhooks, audit, blocked };
+  const cityList: City[] = [
+    { name: "Mumbai", state: "Maharashtra", services: ["GROOMING","VET_ON_CALL","VET_CLINIC"] },
+    { name: "Pune", state: "Maharashtra", services: ["GROOMING","VET_ON_CALL","VET_CLINIC"] },
+    { name: "Bangalore", state: "Karnataka", services: ["GROOMING","VET_ON_CALL","VET_CLINIC"] },
+    { name: "Delhi", state: "Delhi", services: ["GROOMING","VET_ON_CALL","VET_CLINIC"] },
+  ];
+
+  return { partners, users, bookings, payouts, reviews, complaints, webhooks, audit, blocked, cities: cityList };
 }

@@ -34,11 +34,18 @@ export interface Partner {
   rating: number;
   jobsDone: number;
   kyc: KycStatus;
-  status: "ACTIVE" | "SUSPENDED" | "PENDING";
+  status: "ACTIVE" | "SUSPENDED" | "BLOCKED" | "PENDING";
   online: boolean;
   avatar: string;
   joinedAt: string;
   earningsTotal: number;
+  address?: string;
+}
+
+export interface City {
+  name: string;
+  state: string;
+  services: ServiceType[];
 }
 
 export interface Pet {

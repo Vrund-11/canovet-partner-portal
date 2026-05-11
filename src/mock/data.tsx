@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { buildSeed } from "./seed";
 import type {
-  AuditEvent, BlockedSlot, Booking, Complaint, JobStatus, Partner, Payout,
+  AuditEvent, BlockedSlot, Booking, City, Complaint, JobStatus, Partner, Payout,
   Review, User, WebhookEvent, ServiceType,
 } from "./types";
 
@@ -15,6 +15,7 @@ interface DataState {
   webhooks: WebhookEvent[];
   audit: AuditEvent[];
   blocked: BlockedSlot[];
+  cities: City[];
 }
 
 interface DataApi extends DataState {
@@ -27,8 +28,11 @@ interface DataApi extends DataState {
   blockSlot: (partnerId: string, date: string, reason?: string) => void;
   unblockSlot: (slotId: string) => void;
   createPartnerAccount: (input: {
-    name: string; email: string; password: string; phone: string; city: string; services: ServiceType[];
+    name: string; email: string; password: string; phone: string; city: string; services: ServiceType[]; address?: string;
   }, actor: string) => { partner: Partner; user: User };
+  addCity: (city: City, actor: string) => void;
+  removeCity: (name: string, actor: string) => void;
+  toggleCityService: (name: string, svc: ServiceType, actor: string) => void;
   updatePartner: (partnerId: string, patch: Partial<Partner>, actor: string) => void;
   createAdminUser: (input: { name: string; email: string; password: string }, actor: string) => User;
   toggleUserDisabled: (userId: string, actor: string) => void;
@@ -46,7 +50,11 @@ function loadInitial(): DataState {
   if (typeof window === "undefined") return buildSeed();
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<DataState>;
+      const fresh = buildSeed();
+      return { ...fresh, ...parsed, cities: parsed.cities ?? fresh.cities };
+    }
   } catch {}
   return buildSeed();
 }
@@ -150,7 +158,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
       id, name: input.name, phone: input.phone, email: input.email, city: input.city,
       services: input.services, rating: 0, jobsDone: 0, kyc: "PENDING", status: "PENDING",
       online: false, avatar: `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(input.name)}`,
-      joinedAt: new Date().toISOString(), earningsTotal: 0,
+      joinedAt: new Date().toISOString(), earningsTotal: 0, address: input.address,
     };
     const user: User = {
       id: nid("U"), email: input.email, password: input.password, role: "partner",
@@ -221,6 +229,33 @@ export function DataProvider({ children }: { children: ReactNode }) {
     }));
   }, []);
 
+  const addCity: DataApi["addCity"] = useCallback((city, actor) => {
+    setState((s) => s.cities.some((c) => c.name.toLowerCase() === city.name.toLowerCase()) ? s : ({
+      ...s,
+      cities: [...s.cities, city],
+      audit: [{ id: nid("A"), ts: new Date().toISOString(), actor, actorRole: "admin", action: "city.added", target: city.name }, ...s.audit],
+    }));
+  }, []);
+
+  const removeCity: DataApi["removeCity"] = useCallback((name, actor) => {
+    setState((s) => ({
+      ...s,
+      cities: s.cities.filter((c) => c.name !== name),
+      audit: [{ id: nid("A"), ts: new Date().toISOString(), actor, actorRole: "admin", action: "city.removed", target: name }, ...s.audit],
+    }));
+  }, []);
+
+  const toggleCityService: DataApi["toggleCityService"] = useCallback((name, svc, actor) => {
+    setState((s) => ({
+      ...s,
+      cities: s.cities.map((c) => c.name !== name ? c : {
+        ...c,
+        services: c.services.includes(svc) ? c.services.filter((x) => x !== svc) : [...c.services, svc],
+      }),
+      audit: [{ id: nid("A"), ts: new Date().toISOString(), actor, actorRole: "admin", action: "city.service.toggled", target: name, meta: { svc } }, ...s.audit],
+    }));
+  }, []);
+
   const reseed = useCallback(() => {
     const fresh = buildSeed();
     setState(fresh);
@@ -230,11 +265,11 @@ export function DataProvider({ children }: { children: ReactNode }) {
     ...state, setPartnerOnline, updateBookingStatus, acceptBooking, declineBooking,
     reassignBooking, cancelBooking, blockSlot, unblockSlot, createPartnerAccount,
     updatePartner, createAdminUser, toggleUserDisabled, retryWebhook, fileComplaint,
-    moderateReview, pushAudit, reseed,
+    moderateReview, pushAudit, reseed, addCity, removeCity, toggleCityService,
   }), [state, setPartnerOnline, updateBookingStatus, acceptBooking, declineBooking,
        reassignBooking, cancelBooking, blockSlot, unblockSlot, createPartnerAccount,
        updatePartner, createAdminUser, toggleUserDisabled, retryWebhook, fileComplaint,
-       moderateReview, pushAudit, reseed]);
+       moderateReview, pushAudit, reseed, addCity, removeCity, toggleCityService]);
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
 }
