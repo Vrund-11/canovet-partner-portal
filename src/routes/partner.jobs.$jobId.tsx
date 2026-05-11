@@ -121,24 +121,7 @@ function JobDetail() {
         )}
       </Card>
 
-      {/* Audit timeline */}
-      <Card className="p-4">
-        <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Timeline</p>
-        <div className="space-y-2">
-          {data.audit.filter((e) => e.target === booking.id).slice(0, 6).map((e) => (
-            <div key={e.id} className="flex items-start gap-2 text-xs">
-              <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
-              <div className="flex-1">
-                <p className="font-medium">{e.action}</p>
-                <p className="text-muted-foreground">{new Date(e.ts).toLocaleString()} · {e.actorRole}</p>
-              </div>
-            </div>
-          ))}
-          {data.audit.filter((e) => e.target === booking.id).length === 0 && (
-            <p className="text-xs text-muted-foreground">No events yet.</p>
-          )}
-        </div>
-      </Card>
+
 
       <Dialog open={issueOpen} onOpenChange={setIssueOpen}>
         <DialogTrigger asChild>
@@ -185,14 +168,14 @@ function JobDetail() {
 
       {/* Sticky status action */}
       {step.next && (
-        <div className="fixed inset-x-0 bottom-16 z-30 px-4 pb-2 md:bottom-20">
+        <div className="fixed inset-x-0 bottom-24 z-30 px-4 pb-2 md:bottom-28">
           <div className="mx-auto max-w-md">
             {step.next === "COMPLETED" ? (
               <AlertDialog>
                 <AlertDialogTrigger asChild>
                   <Button className="w-full bg-gradient-hero text-primary-foreground shadow-elevated">{step.label}</Button>
                 </AlertDialogTrigger>
-                <AlertDialogContent>
+                <AlertDialogContent className="max-w-sm rounded-3xl">
                   <AlertDialogHeader>
                     <AlertDialogTitle>Mark service complete?</AlertDialogTitle>
                     <AlertDialogDescription>This will charge the customer and credit ₹{booking.payout} to your earnings.</AlertDialogDescription>
