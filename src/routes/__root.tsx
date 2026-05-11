@@ -66,7 +66,17 @@ function RootComponent() {
       <AuthProvider>
         <TooltipProvider delayDuration={150}>
           <Outlet />
-          <Toaster position="top-center" richColors />
+          <Toaster
+            position="top-center"
+            richColors
+            toastOptions={{
+              classNames: {
+                toast: "min-h-14 text-[15px] py-4 px-5 rounded-2xl shadow-elevated",
+                title: "text-[15px] font-semibold",
+                description: "text-sm",
+              },
+            }}
+          />
         </TooltipProvider>
       </AuthProvider>
     </DataProvider>
