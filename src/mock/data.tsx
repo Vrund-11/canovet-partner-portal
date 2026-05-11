@@ -225,6 +225,33 @@ export function DataProvider({ children }: { children: ReactNode }) {
     }));
   }, []);
 
+  const addCity: DataApi["addCity"] = useCallback((city, actor) => {
+    setState((s) => s.cities.some((c) => c.name.toLowerCase() === city.name.toLowerCase()) ? s : ({
+      ...s,
+      cities: [...s.cities, city],
+      audit: [{ id: nid("A"), ts: new Date().toISOString(), actor, actorRole: "admin", action: "city.added", target: city.name }, ...s.audit],
+    }));
+  }, []);
+
+  const removeCity: DataApi["removeCity"] = useCallback((name, actor) => {
+    setState((s) => ({
+      ...s,
+      cities: s.cities.filter((c) => c.name !== name),
+      audit: [{ id: nid("A"), ts: new Date().toISOString(), actor, actorRole: "admin", action: "city.removed", target: name }, ...s.audit],
+    }));
+  }, []);
+
+  const toggleCityService: DataApi["toggleCityService"] = useCallback((name, svc, actor) => {
+    setState((s) => ({
+      ...s,
+      cities: s.cities.map((c) => c.name !== name ? c : {
+        ...c,
+        services: c.services.includes(svc) ? c.services.filter((x) => x !== svc) : [...c.services, svc],
+      }),
+      audit: [{ id: nid("A"), ts: new Date().toISOString(), actor, actorRole: "admin", action: "city.service.toggled", target: name, meta: { svc } }, ...s.audit],
+    }));
+  }, []);
+
   const reseed = useCallback(() => {
     const fresh = buildSeed();
     setState(fresh);
@@ -234,11 +261,11 @@ export function DataProvider({ children }: { children: ReactNode }) {
     ...state, setPartnerOnline, updateBookingStatus, acceptBooking, declineBooking,
     reassignBooking, cancelBooking, blockSlot, unblockSlot, createPartnerAccount,
     updatePartner, createAdminUser, toggleUserDisabled, retryWebhook, fileComplaint,
-    moderateReview, pushAudit, reseed,
+    moderateReview, pushAudit, reseed, addCity, removeCity, toggleCityService,
   }), [state, setPartnerOnline, updateBookingStatus, acceptBooking, declineBooking,
        reassignBooking, cancelBooking, blockSlot, unblockSlot, createPartnerAccount,
        updatePartner, createAdminUser, toggleUserDisabled, retryWebhook, fileComplaint,
-       moderateReview, pushAudit, reseed]);
+       moderateReview, pushAudit, reseed, addCity, removeCity, toggleCityService]);
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
 }
