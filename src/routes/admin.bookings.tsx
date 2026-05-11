@@ -8,10 +8,10 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Search, Shuffle, X, AlertTriangle } from "lucide-react";
+import { Search, Shuffle, X, AlertTriangle, Lock } from "lucide-react";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
@@ -87,12 +87,7 @@ function BookingsPage() {
                   <TableCell><StatusBadge status={b.status} /></TableCell>
                   <TableCell className="text-right font-semibold">₹{b.amount}</TableCell>
                   <TableCell>
-                    <Sheet open={active?.id === b.id} onOpenChange={(o) => !o && setActive(null)}>
-                      <SheetTrigger asChild>
-                        <Button size="sm" variant="ghost" onClick={(e) => { e.stopPropagation(); setActive(b); }}>Open</Button>
-                      </SheetTrigger>
-                      <BookingSheet booking={b} actor={session?.userId || "admin"} />
-                    </Sheet>
+                    <Button size="sm" variant="ghost" onClick={(e) => { e.stopPropagation(); setActive(b); }}>Open</Button>
                   </TableCell>
                 </TableRow>
               );
@@ -103,22 +98,28 @@ function BookingsPage() {
           </TableBody>
         </Table>
       </Card>
+
+      <Sheet open={!!active} onOpenChange={(o) => !o && setActive(null)}>
+        <SheetContent className="w-full max-w-md overflow-y-auto">
+          {active && <BookingSheet booking={active} actor={session?.userId || "admin"} onClose={() => setActive(null)} />}
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }
 
-function BookingSheet({ booking, actor }: { booking: Booking; actor: string }) {
+function BookingSheet({ booking, actor, onClose }: { booking: Booking; actor: string; onClose: () => void }) {
   const data = useData();
-  const [reassignOpen, setReassignOpen] = useState(false);
   const [pickedPartner, setPickedPartner] = useState<string>("");
   const [cancelReason, setCancelReason] = useState("");
+  const isClosed = booking.status === "COMPLETED" || booking.status === "CANCELLED";
 
   const eligible = data.partners.filter(
     (p) => p.status === "ACTIVE" && p.city === booking.city && p.services.includes(booking.service) && p.id !== booking.partnerId,
   ).slice(0, 8);
 
   return (
-    <SheetContent className="w-full max-w-md overflow-y-auto">
+    <>
       <SheetHeader>
         <SheetTitle>{booking.code} · {booking.service.replace("_", " ")}</SheetTitle>
       </SheetHeader>
@@ -135,56 +136,51 @@ function BookingSheet({ booking, actor }: { booking: Booking; actor: string }) {
         )}
       </div>
 
-      <div className="mt-5 space-y-2">
-        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Reassign to</p>
-        <Select value={pickedPartner} onValueChange={setPickedPartner}>
-          <SelectTrigger><SelectValue placeholder="Choose eligible partner" /></SelectTrigger>
-          <SelectContent>
-            {eligible.map((p) => (
-              <SelectItem key={p.id} value={p.id}>{p.name} · ★{p.rating} · {p.city}</SelectItem>
-            ))}
-            {eligible.length === 0 && <div className="px-2 py-1.5 text-xs text-muted-foreground">No eligible partners.</div>}
-          </SelectContent>
-        </Select>
-        <Button className="w-full" disabled={!pickedPartner} onClick={() => {
-          data.reassignBooking(booking.id, pickedPartner, actor);
-          toast.success("Reassigned");
-        }}>
-          <Shuffle className="mr-1 h-4 w-4" /> Reassign
-        </Button>
-
-        <AlertDialog>
-          <AlertDialogTrigger asChild>
-            <Button variant="outline" className="w-full text-destructive border-destructive/30">
-              <X className="mr-1 h-4 w-4" /> Cancel booking
-            </Button>
-          </AlertDialogTrigger>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Cancel this booking?</AlertDialogTitle>
-              <AlertDialogDescription>Customer will be notified and refunded if charged.</AlertDialogDescription>
-            </AlertDialogHeader>
-            <Input placeholder="Reason" value={cancelReason} onChange={(e) => setCancelReason(e.target.value)} />
-            <AlertDialogFooter>
-              <AlertDialogCancel>Keep it</AlertDialogCancel>
-              <AlertDialogAction onClick={() => { data.cancelBooking(booking.id, cancelReason || "ops cancel", actor); toast("Booking cancelled"); }}>Cancel booking</AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
-      </div>
-
-      <div className="mt-6">
-        <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Audit timeline</p>
-        <div className="space-y-2 text-xs">
-          {data.audit.filter((e) => e.target === booking.id).slice(0, 10).map((e) => (
-            <div key={e.id} className="flex items-start gap-2">
-              <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
-              <div><p className="font-medium">{e.action}</p><p className="text-muted-foreground">{new Date(e.ts).toLocaleString()}</p></div>
-            </div>
-          ))}
-          {data.audit.filter((e) => e.target === booking.id).length === 0 && <p className="text-muted-foreground">No events yet.</p>}
+      {isClosed ? (
+        <div className="mt-5 flex items-start gap-2 rounded-lg border border-border bg-muted/40 p-3 text-xs text-muted-foreground">
+          <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+          <span>This booking is {booking.status.toLowerCase()} — no further actions available.</span>
         </div>
-      </div>
-    </SheetContent>
+      ) : (
+        <div className="mt-5 space-y-2">
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Reassign to</p>
+          <Select value={pickedPartner} onValueChange={setPickedPartner}>
+            <SelectTrigger><SelectValue placeholder="Choose eligible partner" /></SelectTrigger>
+            <SelectContent>
+              {eligible.map((p) => (
+                <SelectItem key={p.id} value={p.id}>{p.name} · ★{p.rating} · {p.city}</SelectItem>
+              ))}
+              {eligible.length === 0 && <div className="px-2 py-1.5 text-xs text-muted-foreground">No eligible partners.</div>}
+            </SelectContent>
+          </Select>
+          <Button className="w-full" disabled={!pickedPartner} onClick={() => {
+            data.reassignBooking(booking.id, pickedPartner, actor);
+            toast.success("Reassigned");
+            onClose();
+          }}>
+            <Shuffle className="mr-1 h-4 w-4" /> Reassign
+          </Button>
+
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button variant="outline" className="w-full text-destructive border-destructive/30">
+                <X className="mr-1 h-4 w-4" /> Cancel booking
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent className="max-w-sm rounded-3xl">
+              <AlertDialogHeader>
+                <AlertDialogTitle>Cancel this booking?</AlertDialogTitle>
+                <AlertDialogDescription>Customer will be notified and refunded if charged.</AlertDialogDescription>
+              </AlertDialogHeader>
+              <Input placeholder="Reason" value={cancelReason} onChange={(e) => setCancelReason(e.target.value)} />
+              <AlertDialogFooter>
+                <AlertDialogCancel>Keep it</AlertDialogCancel>
+                <AlertDialogAction onClick={() => { data.cancelBooking(booking.id, cancelReason || "ops cancel", actor); toast("Booking cancelled"); onClose(); }}>Cancel booking</AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </div>
+      )}
+    </>
   );
 }
