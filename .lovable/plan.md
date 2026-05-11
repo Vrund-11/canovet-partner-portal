@@ -1,421 +1,73 @@
- Canovet — Single App RBAC UI with Email/Password Auth, JWT, Partner + Admin
+## Scope
+Targeted UI/UX fixes across the partner app and admin panel. No backend changes (still mock data).
 
-  Build one production-style app with role-based access control for two roles:
+---
 
-  - Partner
+## 1. Partner — Job detail (`src/routes/partner.jobs.$jobId.tsx`)
 
-  - Admin
+- **Sticky action button hidden behind bottom nav**: increase its bottom offset so it floats clearly above the partner tab bar (raise from `bottom-16` to `bottom-20` / `bottom-24`, and add bottom padding to the page wrapper so the last card isn't covered).
+- **Complete service confirmation popup**: make the `AlertDialogContent` narrower with a larger border radius (`rounded-2xl`, `max-w-sm`) so it doesn't span full width on tablet.
+- **Toast size**: bump the global Sonner toaster to a larger size (richer text, padding) via the `<Toaster />` config in the root layout.
 
-  Do NOT use OTP, role select, or string-ID login.
+## 2. Partner — Profile (`src/routes/partner.profile.tsx`)
 
-  Use email + password login only.
+- **Service catalog becomes read-only**: replace the `Switch` toggles with a plain list of badges showing the services the admin has assigned. Add a hint line: "Services are configured by Canovet ops. Contact support to add a new service."
+- Remove the `toggleSvc` handler.
 
-  Authenticate with JWT session flow.
+## 3. Admin — Bookings sheet (`src/routes/admin.bookings.tsx`)
 
-  Use refresh-token style session persistence so refresh keeps the user signed in.
+- **Close (X) not working**: the Sheet currently uses `active` state on each row's `SheetTrigger`, which conflicts with the built-in `SheetClose`. Lift the Sheet out of the table row, drive it from a single `active` state, and rely on `onOpenChange` so the top-right X closes it cleanly.
+- **Hide reassign/cancel for completed/cancelled bookings**: in `BookingSheet`, only render the "Reassign to" + "Cancel booking" section when `booking.status` is not in `["COMPLETED", "CANCELLED"]`. Show a small note instead ("This booking is closed — no further actions available.").
+- **Remove the Audit timeline block** from the sheet entirely.
 
-  Auth rules:
+## 4. Admin — Partners (`src/routes/admin.partners.tsx`)
 
-  - Partner accounts are created/seated by admin and will receive their email + password directly.
+- **Status actions**: replace the current suspend/verify icon row with two clear controls based on current status:
+  - If `status === "ACTIVE"`: show "Deactivate" and "Block" buttons.
+  - If `status === "SUSPENDED"` (deactivated): show "Activate" and "Block".
+  - If `status === "BLOCKED"`: show "Unblock" only.
+- **Add `BLOCKED` to partner status** in `src/mock/types.ts` (`"ACTIVE" | "SUSPENDED" | "BLOCKED" | "PENDING"`).
+- **KYC filter**: change options to only `ALL | VERIFIED | REJECTED` (drop `PENDING`). Place this filter directly after the city filter (already positioned there — keep order, just update options).
 
-  - Admin login is seeded from env/config only, with the primary admin email fixed as `vrundadmin1103@gmail.com`.
+## 5. Admin — Partner accounts (`src/routes/admin.partner-accounts.tsx`)
 
-  - Admin can create additional admin accounts from the admin panel.
+- **Add Address field** to the create-partner form (textarea, optional). Persist it on the partner record.
+- Extend `Partner` type with optional `address?: string` and update `createPartnerAccount` in `src/mock/data.tsx` to store it.
 
-  - Add forgot password flow with rate limiting, cooldown UI, and reset password screen.
+## 6. Admin — Cities & Services (`src/routes/admin.cities.tsx`)
 
-  - Wrong credentials, expired session, too many attempts, and reset expiry must all have clear error states.
+- Convert the page into two managed lists:
+  - **Cities**: list current cities with an "Add city" inline form (name + state). New cities feed the dropdowns in partner-accounts and seeding.
+  - **Services per city**: under each city card, list the three services (GROOMING / VET_ON_CALL / VET_CLINIC) with a toggle to enable/disable that service in that city.
+- Store cities and city-service map in the data store. Add to `DataState`:
+  - `cities: { name: string; state: string; services: ServiceType[] }[]`
+  - Actions: `addCity`, `removeCity`, `toggleCityService`.
+- Seed initial cities from the existing partner cities + a few defaults (Mumbai, Pune, Bangalore, Delhi).
+- Use the cities list as source for the city dropdown in partner-accounts (replacing the ad-hoc `Array.from(new Set(...))`).
 
-  - After login, route users automatically based on role:
+## 7. Admin — Payments & Webhooks (`src/routes/admin.payments.tsx`)
 
-    - Partner -> `/partner/*`
+- Add a search bar (matches event id and type).
+- Add filter dropdowns:
+  - Status: `ALL | DELIVERED | FAILED | RETRYING`
+  - Type: derived from unique webhook `type` values.
+- Wire filters above the table; existing table/dialog stay the same.
 
-    - Admin -> `/admin/*`
+## 8. Global — Toaster size (`src/routes/__root.tsx`)
 
-  - Use a shared auth context and route guards.
+Update the existing `<Toaster />` from sonner with `toastOptions={{ classNames: { toast: "text-sm py-4 px-5 rounded-xl" } }}` and `position="top-center"` (or keep current position, just bigger). This addresses the "toast is small" complaint.
 
-  - One app, one codebase, one design system.
+---
 
-  Brand & design:
+## Technical notes
 
-  - Premium pet-care feel.
+- `Partner.status` becomes `"ACTIVE" | "SUSPENDED" | "BLOCKED" | "PENDING"`. `StatusBadge` already handles unknown statuses — add a `BLOCKED` color mapping (destructive).
+- City management is mock-only; persisted via the existing localStorage data store. No new routes added.
+- No changes to partner-side bottom nav itself — only the sticky action raises above it.
+- Reassign-eligible partner list in `BookingSheet` continues to filter on `status === "ACTIVE"` (already excludes blocked).
 
-  - Warm orange primary, calm teal secondary, soft off-white background, clean white cards.
+## Out of scope
 
-  - Not generic SaaS.
-
-  - Use expressive but readable typography.
-
-  - Add subtle gradients, soft shadows, and polished micro-interactions.
-
-  - Use design tokens only, no hardcoded random colors in components.
-
-  Shared foundation:
-
-  - One shared layout system.
-
-  - One mock API / mock data layer for UI development.
-
-  - One audit trail system for important actions.
-
-  - LocalStorage persistence for demo auth and mock data.
-
-  - Simulate real-time behavior with timers where needed.
-
-  Core auth screens:
-
-  - Login
-
-    - email
-
-    - password
-
-    - sign in button
-
-    - forgot password link
-
-    - loading, error, and success states
-
-  - Forgot password
-
-    - enter email
-
-    - send reset link/code
-
-    - rate-limited resend timer
-
-    - clear cooldown UI
-
-  - Reset password
-
-    - new password
-
-    - confirm password
-
-    - validation and success state
-
-  - Unauthorized page
-
-    - wrong role
-
-    - expired session
-
-    - access denied message
-
-  Partner app:
-
-  Mobile-first shell with bottom nav:
-
-  - Home
-
-  - Jobs
-
-  - Calendar
-
-  - Earnings
-
-  - Profile
-
-  Partner screens and behavior:
-
-  - Home dashboard
-
-    - online/offline toggle
-
-    - today stats
-
-    - next booking card
-
-    - rating, earnings, active jobs
-
-    - offline empty state
-
-  - Incoming job modal
-
-    - countdown timer
-
-    - accept and decline
-
-    - decline reason
-
-    - auto-timeout decline
-
-  - Active job detail
-
-    - pet details
-
-    - service type
-
-    - slot window
-
-    - address
-
-    - customer contact
-
-    - call and WhatsApp actions
-
-    - notes and instructions
-
-  - Job status flow
-
-    - En Route
-
-    - Arrived
-
-    - Start Service
-
-    - Complete Service
-
-    - confirmation dialogs for key actions
-
-    - audit trail on every status change
-
-  - Calendar
-
-    - month/week views
-
-    - block/unblock slots
-
-    - recurring off-days
-
-    - conflict warnings
-
-  - Earnings
-
-    - summary
-
-    - breakdown
-
-    - payout history
-
-    - payout detail view
-
-  - Notifications
-
-    - new job
-
-    - status update
-
-    - payout
-
-    - system
-
-  - Profile
-
-    - contact info
-
-    - service types
-
-    - KYC status
-
-    - documents
-
-    - availability settings
-
-  - Issue reporting
-
-    - reason
-
-    - severity
-
-    - description
-
-    - sends to admin escalation queue
-
-  Admin panel:
-
-  Desktop-first shell with sidebar:
-
-  - Dashboard
-
-  - Bookings
-
-  - Partners
-
-  - Admin Users
-
-  - Partner Accounts
-
-  - Seeding
-
-  - Cities & Services
-
-  - Payments
-
-  - Reviews
-
-  - Complaints
-
-  - Roles
-
-  Admin screens and behavior:
-
-  - Dashboard
-
-    - bookings today/week
-
-    - assignment success rate
-
-    - failed assignments
-
-    - avg partner response time
-
-    - revenue
-
-    - live activity feed
-
-  - Partner management
-
-    - searchable/filterable table
-
-    - city, service, status, rating filters
-
-    - profile drawer
-
-    - verify/suspend/reset actions
-
-  - Partner accounts
-
-    - create partner login account
-
-    - assign email and password
-
-    - assign partner profile
-
-    - link city and service types
-
-    - resend credentials action
-
-  - Admin users
-
-    - create additional admin accounts
-
-    - assign role and permissions
-
-    - disable account
-
-  - Partner seeding
-
-    - manual create form
-
-    - bulk CSV upload
-
-    - validation
-
-    - error report
-
-    - assign city/service/slot template
-
-  - Booking operations
-
-    - live board by status
-
-    - booking timeline
-
-    - reassign partner
-
-    - cancel with reason
-
-    - escalate
-
-  - Cities & services
-
-    - slot duration
-
-    - service windows
-
-    - distance radius
-
-    - preview config
-
-  - Payments & webhooks
-
-    - event log
-
-    - retry state
-
-    - payload viewer
-
-    - reconciliation summary
-
-  - Reviews & complaints
-
-    - moderation queue
-
-    - approve/reject/escalate
-
-  - Roles & permissions
-
-    - role matrix
-
-    - resource/action permissions
-
-  Mock data requirements:
-
-  - Seed realistic partner records
-
-  - Seed partner login credentials
-
-  - Seed admin user records
-
-  - Seed bookings in multiple states
-
-  - Seed earnings, payouts, reviews, complaints, audit logs
-
-  - Make the demo flows work without a backend
-
-  Required demo flows:
-
-  - Admin logs in with seeded admin email and password
-
-  - Admin creates a partner account from panel
-
-  - Partner logs in with email and password
-
-  - Partner receives incoming booking, accepts it, and completes it
-
-  - Admin reassigns a failed booking to another partner
-
-  - Forgot password flow respects rate limiting and cooldowns
-
-  UX requirements:
-
-  - Loading, empty, error, and success states everywhere
-
-  - Confirmation dialogs for destructive actions
-
-  - Accessible focus states and keyboard navigation
-
-  - Responsive partner mobile UI and admin desktop UI
-
-  - Clean tables, drawers, modals, badges, and status chips
-
-  - Add subtle animations, not excessive motion
-
-  Technical expectations:
-
-  - Single codebase with role-based routing
-
-  - Shared auth provider
-
-  - JWT/session UI states
-
-  - Route guards by role
-
-  - Mock data + localStorage persistence for demo mode
-
-  - Components organized cleanly by `partner`, `admin`, and `shared`
-
-  - Keep the UI realistic and implementation-ready
-
-  Output:
-
-  - A high-fidelity single-app RBAC UI
-
-  - Email/password auth
-
-  - JWT-style session UX
-
-  - Partner and admin flows in one product
-
-  - Demo-ready with realistic mock data
+- No changes to admin sidebar / nav.
+- No backend / real auth — all data still local.
+- Audit trail page (`/admin/audit`) itself stays; only the in-sheet timeline block on bookings is removed (you said "remove audit trail fully" but the route is a separate dashboard — confirm if you want the whole `/admin/audit` route removed too; default is to keep it).
